@@ -1,0 +1,7 @@
+- id: bugbane
+  name: Bugbane security scan
+  description: Scan the repository for security issues and bugs
+  entry: bugbane . --no-history --fail-on high
+  language: python
+  pass_filenames: false
+  always_run: true

@@ -1,0 +1,5 @@
+{
+  "python.analysis.typeCheckingMode": "basic",
+  "files.exclude": { "**/__pycache__": true },
+  "[html]": { "editor.defaultFormatter": "esbenp.prettier-vscode" }
+}

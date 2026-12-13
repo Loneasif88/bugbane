@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.idea/
+report.html
+report.json
+bugbane-report.*
+# NOTE: examples/vulnerable_demo/.env is intentionally committed (fake secrets for testing)

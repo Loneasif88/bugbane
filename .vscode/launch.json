@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Bugbane Web (debug)", "type": "python", "request": "launch", "module": "bugbane.web",
+      "args": ["--no-browser"], "console": "integratedTerminal", "justMyCode": true },
+    { "name": "Bugbane CLI: demo project", "type": "python", "request": "launch", "module": "bugbane",
+      "args": ["${workspaceFolder}/examples/vulnerable_demo", "--no-history", "--html", "${workspaceFolder}/report.html"],
+      "console": "integratedTerminal" },
+    { "name": "Bugbane CLI: ask for a folder", "type": "python", "request": "launch", "module": "bugbane",
+      "args": ["${input:target}", "--no-history"], "console": "integratedTerminal" }
+  ],
+  "inputs": [{ "id": "target", "type": "promptString", "description": "Folder to scan" }]
+}

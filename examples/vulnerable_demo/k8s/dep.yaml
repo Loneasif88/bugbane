@@ -1,0 +1,10 @@
+kind: Deployment
+spec:
+  containers:
+  - name: a
+    image: nginx:latest
+    securityContext:
+      privileged: true
+    env:
+    - name: DB_PASSWORD
+      value: hunter2hunter2

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bugbane"
+version = "1.0.0"
+description = "Zero-dependency security & bug scanner with a local web UI. Any language, ZIP/Git/paste input, CI-ready."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["security", "sast", "static-analysis", "vulnerability-scanner", "secret-scanning", "devsecops", "appsec"]
+classifiers = [
+  "Development Status :: 4 - Beta", "Environment :: Console", "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3",
+  "Topic :: Security", "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+bugbane = "bugbane.scanner:main"
+bugbane-web = "bugbane.web:main"
+
+[project.urls]
+Homepage = "https://github.com/Loneasif88/bugbane"
+Issues = "https://github.com/Loneasif88/bugbane/issues"
+
+[tool.setuptools]
+packages = ["bugbane"]
+
+[tool.setuptools.package-data]
+bugbane = ["ui/*.html"]

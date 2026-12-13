@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bugbane - code security scanner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0c'/%3E%3Cpath d='M16 5l9 3v7c0 6-4 10-9 12-5-2-9-6-9-12V8z' fill='%23c6f432'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#09090b;--p:#131316;--p2:#1b1b20;--ink:#f4f4f5;--mut:#9a9aa5;--ln:#2a2a31;--lime:#c6f432;--red:#ff5c62;--amb:#ffb84d;--blu:#4cc3ff;--crit:#ff2e63}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 400px at 50% -100px,#c6f43222,transparent),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1040px;margin:auto;padding:22px 16px 70px}header{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--lime);display:grid;place-items:center;color:#0b0b0c;font-weight:900}
+h1{font-size:20px;margin:0}.sub{color:var(--mut);margin-left:auto;font-size:13px}
+.hero{text-align:center;margin:34px 0 22px}.hero h2{font-size:clamp(26px,5vw,42px);margin:0;letter-spacing:-.03em;line-height:1.1}
+.hero h2 b{color:var(--lime)}.hero p{color:var(--mut);margin:10px auto 0;max-width:620px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:18px;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button{background:var(--p2);border:1px solid var(--ln);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--lime);color:#0b0b0c;border-color:var(--lime);font-weight:700}
+.dz{border:2px dashed #3a3a44;border-radius:14px;padding:30px 14px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.dz:hover,.dz.on{border-color:var(--lime);color:var(--ink);background:#c6f43210}.dz b{color:var(--ink)}
+input[type=text],input[type=password],select,textarea{width:100%;background:var(--p2);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font:inherit}
+textarea{min-height:190px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1;min-width:140px}
+.note{color:var(--mut);font-size:12.5px;margin-top:8px}.btn{border:0;border-radius:12px;padding:11px 20px;font:inherit;font-weight:800;cursor:pointer;background:var(--lime);color:#0b0b0c}
+.btn.g{background:var(--p2);color:var(--ink);border:1px solid var(--ln);font-weight:600}.btn:disabled{opacity:.5;cursor:wait}
+.act{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}.act label{color:var(--mut);display:flex;gap:8px;align-items:center}
+.pick{margin-top:8px;font-size:13px;color:var(--lime)}[hidden]{display:none!important}
+.bar{height:10px;background:var(--p2);border-radius:99px;overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),#7be0ff);transition:width .3s}
+.sc{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.ring{position:relative;width:132px;height:132px}.ring svg{transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:900;font-size:34px;line-height:1}.ring small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--ln);background:var(--p2);color:var(--ink);border-radius:999px;padding:4px 12px;font:600 12.5px inherit;cursor:pointer}
+.chip.on{outline:2px solid var(--lime)}.chip[data-s=CRITICAL]{background:var(--crit);border-color:var(--crit)}.chip[data-s=HIGH]{background:#c93c41;border-color:#c93c41}.chip[data-s=MEDIUM]{background:#a86d00;border-color:#a86d00}.chip[data-s=LOW]{background:#126b8d;border-color:#126b8d}
+.langs{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:14px 0 6px}.lg{display:flex;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:12.5px}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin:18px 0}.tile{background:#000;border:2px solid #000;border-radius:14px;padding:12px;min-height:82px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;color:#fff;text-align:left;font:inherit}
+.tile:hover{border-color:#3a3a44}.tile.on{border-color:var(--lime)}.tile b{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}
+.tile i{align-self:flex-end;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#000}
+.pass i{background:var(--lime)}.warn i{background:var(--amb)}.fail{border-color:#7a2327}.fail i{background:var(--red)}.skip{opacity:.5}.skip i{background:#777}
+.f{background:var(--p);border:1px solid var(--ln);border-left:5px solid #777;border-radius:12px;padding:12px 14px;margin-bottom:9px}.f.CRITICAL{border-left-color:var(--crit)}.f.HIGH{border-left-color:var(--red)}.f.MEDIUM{border-left-color:var(--amb)}.f.LOW{border-left-color:var(--blu)}
+.f h3{margin:0;font-size:15px}.tag{font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;margin-right:7px;color:#fff;background:#666}.tag.CRITICAL{background:var(--crit)}.tag.HIGH{background:#c93c41}.tag.MEDIUM{background:#a86d00}.tag.LOW{background:#126b8d}
+.meta{color:var(--mut);font-size:12.5px;word-break:break-all;margin-top:2px}pre{margin:8px 0;padding:8px 10px;background:#000;color:#d6f27a;border-radius:8px;overflow-x:auto;font-size:12.5px}
+.fx{font-size:14px}.sm{font-size:12px;padding:5px 11px;margin-top:8px;margin-right:6px}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--lime);color:#000;font-weight:700;padding:9px 18px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none}#toast.s{opacity:1}
+.foot{color:var(--mut);font-size:12.5px;margin-top:26px;text-align:center}
+</style></head><body><div class="w">
+<header><svg width="36" height="36" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="28" fill="#0b0b0c"/><path d="M64 14l38 13v32c0 27-16 46-38 55C42 105 26 86 26 59V27z" fill="#c6f432"/><g fill="#0b0b0c" stroke="#0b0b0c" stroke-width="5" stroke-linecap="round"><ellipse cx="64" cy="70" rx="13" ry="18" stroke="none"/><circle cx="64" cy="48" r="8" stroke="none"/><path fill="none" d="M51 62l-12-6M51 72h-13M52 82l-11 8M77 62l12-6M77 72h13M76 82l11 8M60 41l-6-9M68 41l6-9"/></g><path d="M36 100L94 30" stroke="#ff5c62" stroke-width="7" stroke-linecap="round"/></svg><h1>Bugbane</h1><span class="sub">v__VERSION__ &middot; runs locally, your code stays on your machine</span></header>
+<div class="hero"><h2>Drop your code. <b>Find the holes</b> before hackers do.</h2><p>Bugs, injections, leaked keys, weak logins, risky configs and vulnerable dependencies - in any language. Upload, clone or paste.</p></div>
+
+<section class="card" id="inp">
+<div class="tabs" role="tablist">
+<button role="tab" data-tab="archive" aria-selected="true">ZIP / Archive</button><button role="tab" data-tab="folder" aria-selected="false">Folder &amp; Files</button>
+<button role="tab" data-tab="git" aria-selected="false">Git Repo URL</button><button role="tab" data-tab="paste" aria-selected="false">Paste Code</button><button role="tab" data-tab="local" id="tabLocal" aria-selected="false" hidden>Local Path</button></div>
+
+<div data-panel="archive"><div class="dz" id="dzA"><b>Drop a project archive here</b> or click to browse<br>.zip .tar .tar.gz .tgz .tar.bz2 .tar.xz .jar .war .whl</div><input id="fA" type="file" hidden><div class="pick" id="pA"></div></div>
+
+<div data-panel="folder" hidden><div class="dz" id="dzF"><b>Drop a folder or files here</b> (Dockerfile, docker-compose.yml, .env, source ...)<br>node_modules, build output and binaries are skipped automatically</div>
+<div class="row"><button class="btn g" id="bFolder">Choose folder</button><button class="btn g" id="bFiles">Choose files</button></div>
+<input id="fFolder" type="file" webkitdirectory hidden><input id="fFiles" type="file" multiple hidden><div class="pick" id="pF"></div></div>
+
+<div data-panel="git" hidden><input type="text" id="gUrl" placeholder="https://github.com/owner/repo   (or owner/repo, or a /tree/branch/folder link)" autocomplete="off">
+<div class="row"><input type="text" id="gBr" placeholder="Branch (optional)"><input type="password" id="gTok" placeholder="Access token (private repos only)" autocomplete="off"></div>
+<div class="note">GitHub, GitLab, Bitbucket, Codeberg. The token goes only to your local server, is used for one clone and is never stored.</div></div>
+
+<div data-panel="paste" hidden><div class="row" style="margin:0 0 8px"><select id="pLang"><option value="auto">Auto-detect language</option><option value="dockerfile">Dockerfile</option><option value="python">Python</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="java">Java</option><option value="kotlin">Kotlin</option><option value="php">PHP</option><option value="go">Go</option><option value="ruby">Ruby</option><option value="csharp">C#</option><option value="rust">Rust</option><option value="html">HTML</option><option value="yaml">YAML / Kubernetes / Compose</option><option value="terraform">Terraform</option><option value="sql">SQL</option><option value="shell">Shell</option><option value="env">.env</option><option value="xml">XML</option><option value="json">JSON</option><option value="properties">application.properties</option></select><button class="btn g" id="bSample" style="flex:0 0 auto">Load vulnerable sample</button></div>
+<textarea id="pCode" spellcheck="false" placeholder="Paste any code, config or Dockerfile here..."></textarea></div>
+
+<div data-panel="local" hidden><input type="text" id="lPath" placeholder="/home/me/projects/my-app   or   C:\Projects\my-app"><div class="note">Scans the folder in place (nothing is copied). Only available because the server is bound to localhost.</div></div>
+
+<div class="act"><label><input type="checkbox" id="oHist" checked> Scan Git history for leaked secrets</label><button class="btn" id="go">Scan now</button></div>
+</section>
+
+<section class="card" id="prog" hidden style="margin-top:14px"><b id="pStage">Starting...</b><div class="bar"><i id="pBar"></i></div><div class="note" id="pDet"></div></section>
+
+<section id="res" hidden style="margin-top:14px">
+<div class="card"><div class="sc"><div class="ring"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" fill="none" stroke="#26262d" stroke-width="12"/><circle id="rFg" cx="66" cy="66" r="56" fill="none" stroke="#c6f432" stroke-width="12" stroke-linecap="round" style="transition:stroke-dashoffset 1s"/></svg><div class="n"><div><span id="rNum">0</span><small>grade <span id="rGr"></span></small></div></div></div>
+<div style="flex:1;min-width:240px"><div class="meta" id="rMeta" style="margin:0 0 8px"></div><div class="chips" id="rChips"></div>
+<div class="row" style="margin-top:12px"><a class="btn sm g" id="dlH" style="text-decoration:none;flex:0 0 auto">Download HTML report</a><a class="btn sm g" id="dlJ" style="text-decoration:none;flex:0 0 auto">Download JSON</a><button class="btn sm" id="again" style="flex:0 0 auto">New scan</button></div></div></div>
+<div class="langs" id="rLangBar"></div><div class="lg" id="rLang"></div></div>
+<div class="grid" id="rTiles"></div>
+<div class="row" style="margin:0 0 12px"><input type="text" id="q" placeholder="Search findings (file, rule, text)..." style="flex:3"><label style="flex:0 0 auto;align-self:center;color:var(--mut)"><input type="checkbox" id="oInfo"> show INFO</label></div>
+<div id="list"></div><div style="text-align:center"><button class="btn g" id="more" hidden>Show more</button></div></section>
+
+<p class="foot">Static analysis can't prove software is bug-free. Combine Bugbane with tests, code review, dependency audits and a penetration test. Scan only code you own or are authorised to test.</p>
+</div><div id="toast"></div>
+<script nonce="__NONCE__">
+(()=>{'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SKIP=new Set(['node_modules','.git','venv','.venv','__pycache__','target','build','dist','.idea','.vscode','.gradle','vendor','.next','coverage','site-packages','bower_components']);
+const BIN=/\.(png|jpe?g|gif|bmp|ico|webp|svg|woff2?|ttf|eot|otf|mp[34]|mov|avi|pdf|class|jar|war|exe|dll|so|dylib|o|a|pyc|bin|dat|iso|psd|zip|gz|tar|lock)$/i;
+const S={tab:'archive',arc:null,files:[],r:null,sev:null,cat:null,shown:60,vis:[]};
+const fmt=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function toast(m){const t=$('#toast');t.textContent=m;t.className='s';setTimeout(()=>t.className='',2800)}
+fetch('/api/config').then(r=>r.json()).then(c=>{if(c.allow_local)$('#tabLocal').hidden=false}).catch(()=>{});
+$$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{S.tab=b.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==S.tab)}));
+function dz(el,onDrop,onClick){el.addEventListener('click',onClick);['dragenter','dragover'].forEach(e=>el.addEventListener(e,ev=>{ev.preventDefault();el.classList.add('on')}));
+ ['dragleave','drop'].forEach(e=>el.addEventListener(e,ev=>{ev.preventDefault();el.classList.remove('on')}));el.addEventListener('drop',ev=>onDrop(ev.dataTransfer))}
+function setArc(f){if(!f)return;S.arc=f;$('#pA').textContent='Selected: '+f.name+' ('+fmt(f.size)+')'}
+dz($('#dzA'),dt=>setArc(dt.files[0]),()=>$('#fA').click());$('#fA').addEventListener('change',e=>setArc(e.target.files[0]));
+function keep(list){const out=[];let big=0,bin=0;for(const x of list){const parts=x.path.split('/');if(parts.slice(0,-1).some(p=>SKIP.has(p)))continue;
+ if(BIN.test(x.path)){bin++;continue}if(x.file.size>1500000){big++;continue}out.push(x)}
+ S.files=out.slice(0,8000);const tot=S.files.reduce((a,x)=>a+x.file.size,0);
+ $('#pF').textContent=S.files.length?('Ready: '+S.files.length+' files ('+fmt(tot)+')'+(big+bin?' - skipped '+(big+bin)+' binary/oversized':'')):'No scannable files found'}
+async function walk(entry,path,out){if(out.length>12000)return;if(entry.isFile){const f=await new Promise((a,b)=>entry.file(a,b));out.push({file:f,path:path+entry.name})}
+ else if(entry.isDirectory&&!SKIP.has(entry.name)){const rd=entry.createReader();let b;do{b=await new Promise((a,c)=>rd.readEntries(a,c));for(const e of b)await walk(e,path+entry.name+'/',out)}while(b.length)}}
+dz($('#dzF'),async dt=>{const out=[];const items=[...dt.items||[]].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+ if(items.length){for(const e of items)await walk(e,'',out)}else{for(const f of dt.files)out.push({file:f,path:f.name})}keep(out)},()=>$('#fFolder').click());
+$('#bFolder').addEventListener('click',()=>$('#fFolder').click());$('#bFiles').addEventListener('click',()=>$('#fFiles').click());
+[$('#fFolder'),$('#fFiles')].forEach(i=>i.addEventListener('change',e=>keep([...e.target.files].map(f=>({file:f,path:f.webkitRelativePath||f.name})))));
+$('#bSample').addEventListener('click',()=>{$('#pCode').value="import os, pickle, hashlib\nfrom flask import Flask, request\napp = Flask(__name__)\nDB_PASSWORD = 'admin123'\nAWS = 'AKIAIOSFODNN7EXAMPLE'\n\n@app.route('/user')\ndef user():\n    cur.execute(\"SELECT * FROM users WHERE id=\" + request.args['id'])\n    os.system('ping ' + request.args['host'])\n    return pickle.loads(request.data)\n\nif __name__ == '__main__':\n    app.run(host='0.0.0.0', debug=True)\n"});
+function api(url,body,headers,onUp){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open(body===undefined?'GET':'POST',url);x.setRequestHeader('X-Bugbane','1');
+ for(const k in headers||{})x.setRequestHeader(k,headers[k]);if(onUp&&x.upload)x.upload.onprogress=e=>e.lengthComputable&&onUp(e.loaded/e.total);
+ x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status<300?res(j):rej(new Error(j.error||'Server error '+x.status))};x.onerror=()=>rej(new Error('Cannot reach the Bugbane server'));x.send(body)})}
+function show(p){$('#prog').hidden=p!=='prog';$('#res').hidden=p!=='res';$('#inp').hidden=p!=='inp'}
+function prog(p,s,d){$('#pBar').style.width=p+'%';$('#pStage').textContent=s;$('#pDet').textContent=d||''}
+$('#go').addEventListener('click',async()=>{const h=$('#oHist').checked?1:0,J={'Content-Type':'application/json'};let url,body,hd={};
+ if(S.tab==='archive'){if(!S.arc)return toast('Choose an archive first');url='/api/scan?mode=archive&history='+h;body=S.arc;hd={'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(S.arc.name)}}
+ else if(S.tab==='folder'){if(!S.files.length)return toast('Choose a folder or files first');const m=new TextEncoder().encode(JSON.stringify(S.files.map(x=>({path:x.path,size:x.file.size}))));
+  const hdr=new ArrayBuffer(4);new DataView(hdr).setUint32(0,m.length,false);url='/api/scan?mode=bundle&history=0';body=new Blob([hdr,m,...S.files.map(x=>x.file)]);hd={'Content-Type':'application/octet-stream'}}
+ else if(S.tab==='git'){const u=$('#gUrl').value.trim();if(!u)return toast('Enter a repository URL');url='/api/scan?mode=git&history='+h;body=JSON.stringify({url:u,branch:$('#gBr').value.trim(),token:$('#gTok').value});hd=J}
+ else if(S.tab==='paste'){const c=$('#pCode').value;if(!c.trim())return toast('Paste some code first');url='/api/scan?mode=paste&history=0';body=JSON.stringify({language:$('#pLang').value,code:c});hd=J}
+ else{const p=$('#lPath').value.trim();if(!p)return toast('Enter a folder path');url='/api/scan?mode=local&history='+h;body=JSON.stringify({path:p});hd=J}
+ $('#go').disabled=true;show('prog');prog(2,'Uploading...','');
+ try{const j=await api(url,body,hd,f=>prog(Math.round(f*18),'Uploading... '+Math.round(f*100)+'%',''));poll(j.job)}catch(e){fail(e.message)}});
+function fail(m){$('#go').disabled=false;show('inp');toast(m);alert(m)}
+async function poll(id){try{const j=await api('/api/job/'+id);if(j.status==='error')return fail(j.error);
+ if(j.status==='done')return done(id,j.result);prog(j.pct,j.stage,j.total?j.done+' / '+j.total+' files':'');setTimeout(()=>poll(id),500)}catch(e){fail(e.message)}}
+const GC={A:'#c6f432',B:'#9be15d',C:'#ffd24d',D:'#ff9b4d',F:'#ff5c62'},PAL=['#c6f432','#4cc3ff','#ff9b4d','#b78cff','#ff5c8a','#4de0b0','#ffd24d','#8a8a96'];
+function done(id,r){S.r=r;S.sev=S.cat=null;S.shown=60;$('#go').disabled=false;show('res');$('#q').value='';$('#oInfo').checked=false;
+ $('#rNum').textContent=r.score;$('#rGr').textContent=r.grade;const C=2*Math.PI*56,fg=$('#rFg');fg.style.strokeDasharray=C;fg.style.strokeDashoffset=C;fg.setAttribute('stroke',GC[r.grade]);requestAnimationFrame(()=>requestAnimationFrame(()=>fg.style.strokeDashoffset=C*(1-r.score/100)));
+ $('#rMeta').textContent=r.label+' - '+r.files+' files, '+r.lines.toLocaleString()+' lines, '+r.seconds+'s';
+ $('#rChips').innerHTML=['CRITICAL','HIGH','MEDIUM','LOW','INFO'].map(s=>'<button class="chip" data-s="'+s+'">'+s+' '+(r.counts[s]||0)+'</button>').join('');
+ const tl=r.langs.reduce((a,l)=>a+l.files,0)||1;$('#rLangBar').innerHTML=r.langs.map((l,i)=>'<span title="'+esc(l.name)+'" style="width:'+l.files/tl*100+'%;background:'+PAL[i%8]+'"></span>').join('');
+ $('#rLang').innerHTML=r.langs.map((l,i)=>'<span><i style="background:'+PAL[i%8]+'"></i>'+esc(l.name)+' '+l.files+'</span>').join('');
+ const sy={pass:'&#10003;',warn:'!',fail:'&#10005;',skip:'&ndash;'};
+ $('#rTiles').innerHTML=r.checklist.map(c=>'<button class="tile '+c.status+'" data-c="'+esc(c.name)+'"><b>'+esc(c.name)+(c.count?' ('+c.count+')':'')+'</b><i>'+sy[c.status]+'</i></button>').join('');
+ $('#dlH').href='/api/report/'+id+'.html';$('#dlJ').href='/api/report/'+id+'.json';draw();$('#res').scrollIntoView({behavior:'smooth'})}
+function vis(){const q=$('#q').value.toLowerCase(),info=$('#oInfo').checked;return S.r.findings.filter(f=>(info||f.severity!=='INFO')&&(!S.sev||f.severity===S.sev)&&(!S.cat||f.category===S.cat)&&(!q||(f.title+' '+f.file+' '+f.snippet+' '+f.rule).toLowerCase().includes(q)))}
+function draw(){S.vis=vis();$$('#rChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===S.sev));$$('#rTiles .tile').forEach(t=>t.classList.toggle('on',t.dataset.c===S.cat));
+ const v=S.vis.slice(0,S.shown);$('#list').innerHTML=v.length?v.map((f,i)=>'<div class="f '+f.severity+'"><h3><span class="tag '+f.severity+'">'+f.severity+'</span>'+esc(f.title)+'</h3><div class="meta">'+esc(f.file)+(f.line?':'+f.line:'')+' &middot; '+esc(f.category)+' &middot; '+esc(f.rule)+'</div>'+(f.snippet?'<pre>'+esc(f.snippet)+'</pre>':'')+(f.advice?'<div class="fx"><b>Fix:</b> '+esc(f.advice)+'</div>':'')+'<button class="btn sm g" data-p="'+i+'">Copy AI fix prompt</button></div>').join(''):'<div class="card" style="text-align:center">'+(S.r.findings.length?'No findings match this filter.':'No findings - nice work!')+'</div>';
+ $('#more').hidden=S.vis.length<=S.shown}
+$('#rChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.sev=S.sev===b.dataset.s?null:b.dataset.s;if(S.sev==='INFO')$('#oInfo').checked=true;S.shown=60;draw()});
+$('#rTiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;S.cat=S.cat===b.dataset.c?null:b.dataset.c;S.shown=60;draw()});
+$('#q').addEventListener('input',()=>{S.shown=60;draw()});$('#oInfo').addEventListener('change',()=>{S.shown=60;draw()});$('#more').addEventListener('click',()=>{S.shown+=100;draw()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const f=S.vis[+b.dataset.p];
+ const t='Fix this security/bug issue in my code.\n['+f.severity+'] '+f.title+'\nFile: '+f.file+(f.line?':'+f.line:'')+'\nCode: '+f.snippet+'\nSuggested fix: '+f.advice+'\nExplain the risk briefly, then show the corrected code.';
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Prompt copied - paste it into your AI assistant'),()=>toast('Copy failed'))});
+$('#again').addEventListener('click',()=>{show('inp');window.scrollTo({top:0,behavior:'smooth'})});
+})();
+</script></body></html>
